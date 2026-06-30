@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ───────────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    function isOwner() { return hasRole('owner'); }
+    function isManager() { return hasRole('manager'); }
+    function isAccountant() { return hasRole('accountant'); }
+    function isResident() { return hasRole('resident'); }
+    function isMaintenance() { return hasRole('maintenance'); }
+
+    function isOwnerOrManager() { return isOwner() || isManager(); }
+    function isStaff() { return isOwner() || isManager() || isAccountant(); }
+
+    function belongsToHostel(hostelId) {
+      return getUserData().hostelId == hostelId;
+    }
+
+    // ── Users ─────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isStaff());
+      allow create: if isAuthenticated() &&
+        (request.auth.uid == userId || isOwner());
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isOwner());
+      allow delete: if isOwner();
+    }
+
+    // ── Hostels ───────────────────────────────────────────────────────────
+    match /hostels/{hostelId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner();
+      allow update: if isOwnerOrManager() && belongsToHostel(hostelId);
+      allow delete: if isOwner() && belongsToHostel(hostelId);
+    }
+
+    // ── Rooms ─────────────────────────────────────────────────────────────
+    match /rooms/{roomId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isOwnerOrManager();
+      allow delete: if isOwner();
+    }
+
+    // ── Beds ──────────────────────────────────────────────────────────────
+    match /beds/{bedId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isOwnerOrManager();
+      allow delete: if isOwner();
+    }
+
+    // ── Residents ─────────────────────────────────────────────────────────
+    match /residents/{residentId} {
+      allow read: if isAuthenticated() &&
+        (isStaff() || request.auth.uid == resource.data.userId);
+      allow create: if isOwnerOrManager();
+      allow update: if isOwnerOrManager() ||
+        (isResident() && request.auth.uid == resource.data.userId);
+      allow delete: if isOwner();
+    }
+
+    // ── Rent Records ──────────────────────────────────────────────────────
+    match /rent_records/{recordId} {
+      allow read: if isAuthenticated() &&
+        (isStaff() || request.auth.uid == resource.data.userId);
+      allow create: if isOwnerOrManager() || isAccountant();
+      allow update: if isOwnerOrManager() || isAccountant();
+      allow delete: if isOwner();
+    }
+
+    // ── Complaints ────────────────────────────────────────────────────────
+    match /complaints/{complaintId} {
+      allow read: if isAuthenticated() &&
+        (isStaff() || isMaintenance() ||
+         (isResident() && request.auth.uid == resource.data.residentId));
+      allow create: if isAuthenticated();
+      allow update: if isStaff() || isMaintenance();
+      allow delete: if isOwner();
+    }
+
+    // ── Notifications ─────────────────────────────────────────────────────
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() &&
+        (request.auth.uid == resource.data.userId || isStaff());
+      allow create: if isStaff();
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId;
+      allow delete: if isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    // ── Audit Logs ────────────────────────────────────────────────────────
+    match /audit_logs/{logId} {
+      allow read: if isOwner();
+      allow create: if isAuthenticated();
+      allow update, delete: if false; // immutable
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "547843027608",
+    "project_id": "hostelos-eee6e",
+    "storage_bucket": "hostelos-eee6e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547843027608:android:dc23ff62a4acfcef78d6ed",
+        "android_client_info": {
+          "package_name": "com.example.hostel_os"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "547843027608-d43dt8jvm2u65pmh7fc2v18lrc9694tc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDApSXnxPe8WKU3KvwOQmInP2gLXY_weTw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "547843027608-d43dt8jvm2u65pmh7fc2v18lrc9694tc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "547843027608-qbbqodcrrca3en5fium3drhbrmgv3fik.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.hostelOs"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
