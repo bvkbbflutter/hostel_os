@@ -1,6 +1,7 @@
 {
   "projects": {
-    "hostel": "hostelos-eee6e"
+    "hostel": "hostelos-eee6e",
+    "default": "hostelos-eee6e"
   },
   "targets": {},
   "etags": {}

@@ -1,45 +1,59 @@
 {
-    "flutter": {
-        "platforms": {
-            "android": {
-                "default": {
-                    "projectId": "hostelos-eee6e",
-                    "appId": "1:547843027608:android:dc23ff62a4acfcef78d6ed",
-                    "fileOutput": "android/app/google-services.json"
-                }
-            },
-            "ios": {
-                "default": {
-                    "projectId": "hostelos-eee6e",
-                    "appId": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
-                    "uploadDebugSymbols": false,
-                    "fileOutput": "ios/Runner/GoogleService-Info.plist"
-                }
-            },
-            "macos": {
-                "default": {
-                    "projectId": "hostelos-eee6e",
-                    "appId": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
-                    "uploadDebugSymbols": false,
-                    "fileOutput": "macos/Runner/GoogleService-Info.plist"
-                }
-            },
-            "dart": {
-                "lib/firebase_options.dart": {
-                    "projectId": "hostelos-eee6e",
-                    "configurations": {
-                        "android": "1:547843027608:android:dc23ff62a4acfcef78d6ed",
-                        "ios": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
-                        "macos": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
-                        "web": "1:547843027608:web:50dc7c4b6755c35678d6ed",
-                        "windows": "1:547843027608:web:5d05a62cbd37448f78d6ed"
-                    }
-                }
-            }
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "hostelos-eee6e",
+          "appId": "1:547843027608:android:dc23ff62a4acfcef78d6ed",
+          "fileOutput": "android/app/google-services.json"
         }
-    },
-     "firestore": {
-        "rules": "firestore.rules",
-        "indexes": "firestore.indexes.json"
+      },
+      "ios": {
+        "default": {
+          "projectId": "hostelos-eee6e",
+          "appId": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "hostelos-eee6e",
+          "appId": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "hostelos-eee6e",
+          "configurations": {
+            "android": "1:547843027608:android:dc23ff62a4acfcef78d6ed",
+            "ios": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
+            "macos": "1:547843027608:ios:8811bc2d2b18c01578d6ed",
+            "web": "1:547843027608:web:50dc7c4b6755c35678d6ed",
+            "windows": "1:547843027608:web:5d05a62cbd37448f78d6ed"
+          }
+        }
+      }
     }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
 }
