@@ -73,8 +73,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: c.primary,
       body: Center(
         child: AnimatedBuilder(
           animation: _controller,
@@ -92,10 +93,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(28),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.apartment_rounded,
                       size: 56,
-                      color: AppColors.primary,
+                      color: c.primary,
                     ),
                   ),
                   const SizedBox(height: 24),

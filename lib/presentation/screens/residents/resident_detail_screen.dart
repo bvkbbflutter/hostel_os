@@ -13,27 +13,35 @@ class ResidentDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final residentAsync = ref.watch(residentDetailProvider(residentId));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.background,
       body: residentAsync.when(
-        loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        loading: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
         data: (resident) {
-          if (resident == null) return const Scaffold(body: Center(child: Text('Not found')));
+          if (resident == null)
+            return const Scaffold(body: Center(child: Text('Not found')));
           return CustomScrollView(
             slivers: [
               SliverAppBar(
                 expandedHeight: 200,
                 pinned: true,
                 flexibleSpace: FlexibleSpaceBar(
-                  title: Text(resident.fullName,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  title: Text(
+                    resident.fullName,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   background: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [AppColors.primary, AppColors.primaryDark],
+                        colors: [c.primary, c.primaryDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -46,8 +54,14 @@ class ResidentDetailScreen extends ConsumerWidget {
                             ? NetworkImage(resident.photoUrl!)
                             : null,
                         child: resident.photoUrl == null
-                            ? Text(resident.fullName[0].toUpperCase(),
-                                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: Colors.white))
+                            ? Text(
+                                resident.fullName[0].toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              )
                             : null,
                       ),
                     ),
@@ -55,12 +69,17 @@ class ResidentDetailScreen extends ConsumerWidget {
                 ),
                 actions: [
                   IconButton(
-                    icon: const Icon(Icons.payments_outlined, color: Colors.white),
-                    onPressed: () => context.push(AppRoutes.rentCollectionPath(residentId)),
+                    icon: const Icon(
+                      Icons.payments_outlined,
+                      color: Colors.white,
+                    ),
+                    onPressed: () =>
+                        context.push(AppRoutes.rentCollectionPath(residentId)),
                   ),
                   IconButton(
                     icon: const Icon(Icons.history, color: Colors.white),
-                    onPressed: () => context.push(AppRoutes.rentHistoryPath(residentId)),
+                    onPressed: () =>
+                        context.push(AppRoutes.rentHistoryPath(residentId)),
                   ),
                 ],
               ),
@@ -74,20 +93,32 @@ class ResidentDetailScreen extends ConsumerWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryLight.withOpacity(0.15),
+                          color: c.primaryLight.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.primaryLight),
+                          border: Border.all(color: c.primaryLight),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.badge_outlined, color: AppColors.primary),
+                            Icon(Icons.badge_outlined, color: c.primary),
                             const SizedBox(width: 12),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Tenant ID', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                Text(resident.tenantId,
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.primary)),
+                                Text(
+                                  'Tenant ID',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: c.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  resident.tenantId,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: c.primary,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -98,34 +129,76 @@ class ResidentDetailScreen extends ConsumerWidget {
                       // Info rows
                       _InfoCard('Contact', [
                         _InfoRow(Icons.phone_outlined, 'Phone', resident.phone),
-                        if (resident.alternatePhone != null && resident.alternatePhone!.isNotEmpty)
-                          _InfoRow(Icons.phone_outlined, 'Alt. Phone', resident.alternatePhone!),
+                        if (resident.alternatePhone != null &&
+                            resident.alternatePhone!.isNotEmpty)
+                          _InfoRow(
+                            Icons.phone_outlined,
+                            'Alt. Phone',
+                            resident.alternatePhone!,
+                          ),
                         _InfoRow(Icons.email_outlined, 'Email', resident.email),
                       ]),
                       _InfoCard('Stay Details', [
-                        _InfoRow(Icons.meeting_room_outlined, 'Room', resident.roomId),
+                        _InfoRow(
+                          Icons.meeting_room_outlined,
+                          'Room',
+                          resident.roomId,
+                        ),
                         _InfoRow(Icons.bed_outlined, 'Bed', resident.bedId),
-                        _InfoRow(Icons.calendar_today_outlined, 'Check-in',
-                            DateFormat('dd MMM yyyy').format(resident.checkInDate)),
-                        _InfoRow(Icons.access_time, 'Duration',
-                            '${DateTime.now().difference(resident.checkInDate).inDays} days'),
-                        _InfoRow(Icons.work_outline, 'Occupation', resident.occupation),
+                        _InfoRow(
+                          Icons.calendar_today_outlined,
+                          'Check-in',
+                          DateFormat(
+                            'dd MMM yyyy',
+                          ).format(resident.checkInDate),
+                        ),
+                        _InfoRow(
+                          Icons.access_time,
+                          'Duration',
+                          '${DateTime.now().difference(resident.checkInDate).inDays} days',
+                        ),
+                        _InfoRow(
+                          Icons.work_outline,
+                          'Occupation',
+                          resident.occupation,
+                        ),
                         if (resident.companyOrCollege != null)
-                          _InfoRow(Icons.business_outlined, 'Institute', resident.companyOrCollege!),
+                          _InfoRow(
+                            Icons.business_outlined,
+                            'Institute',
+                            resident.companyOrCollege!,
+                          ),
                       ]),
                       _InfoCard('Rent Details', [
-                        _InfoRow(Icons.currency_rupee, 'Monthly Rent',
-                            '₹${resident.monthlyRent.toStringAsFixed(0)}'),
-                        _InfoRow(Icons.security, 'Security Deposit',
-                            '₹${resident.securityDeposit.toStringAsFixed(0)}'),
-                        _InfoRow(Icons.calendar_month_outlined, 'Due Day',
-                            '${_ordinal(resident.rentDueDay)} of every month'),
+                        _InfoRow(
+                          Icons.currency_rupee,
+                          'Monthly Rent',
+                          '₹${resident.monthlyRent.toStringAsFixed(0)}',
+                        ),
+                        _InfoRow(
+                          Icons.security,
+                          'Security Deposit',
+                          '₹${resident.securityDeposit.toStringAsFixed(0)}',
+                        ),
+                        _InfoRow(
+                          Icons.calendar_month_outlined,
+                          'Due Day',
+                          '${_ordinal(resident.rentDueDay)} of every month',
+                        ),
                       ]),
                       if (resident.emergencyContactName != null) ...[
                         _InfoCard('Emergency Contact', [
-                          _InfoRow(Icons.person_outline, 'Name', resident.emergencyContactName!),
+                          _InfoRow(
+                            Icons.person_outline,
+                            'Name',
+                            resident.emergencyContactName!,
+                          ),
                           if (resident.emergencyContactPhone != null)
-                            _InfoRow(Icons.phone_outlined, 'Phone', resident.emergencyContactPhone!),
+                            _InfoRow(
+                              Icons.phone_outlined,
+                              'Phone',
+                              resident.emergencyContactPhone!,
+                            ),
                         ]),
                       ],
 
@@ -134,7 +207,9 @@ class ResidentDetailScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () => context.push(AppRoutes.rentHistoryPath(residentId)),
+                              onPressed: () => context.push(
+                                AppRoutes.rentHistoryPath(residentId),
+                              ),
                               icon: const Icon(Icons.history),
                               label: const Text('Rent History'),
                             ),
@@ -142,7 +217,9 @@ class ResidentDetailScreen extends ConsumerWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () => context.push(AppRoutes.rentCollectionPath(residentId)),
+                              onPressed: () => context.push(
+                                AppRoutes.rentCollectionPath(residentId),
+                              ),
                               icon: const Icon(Icons.payments_outlined),
                               label: const Text('Collect Rent'),
                             ),
@@ -155,10 +232,16 @@ class ResidentDetailScreen extends ConsumerWidget {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            onPressed: () => _confirmCheckout(context, ref, resident),
-                            icon: const Icon(Icons.logout, color: AppColors.error),
-                            label: const Text('Check Out Resident',
-                                style: TextStyle(color: AppColors.error)),
+                            onPressed: () =>
+                                _confirmCheckout(context, ref, resident),
+                            icon: const Icon(
+                              Icons.logout,
+                              color: AppColors.error,
+                            ),
+                            label: const Text(
+                              'Check Out Resident',
+                              style: TextStyle(color: AppColors.error),
+                            ),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: AppColors.error),
                             ),
@@ -183,7 +266,11 @@ class ResidentDetailScreen extends ConsumerWidget {
     return '${n}th';
   }
 
-  Future<void> _confirmCheckout(BuildContext context, WidgetRef ref, ResidentEntity resident) async {
+  Future<void> _confirmCheckout(
+    BuildContext context,
+    WidgetRef ref,
+    ResidentEntity resident,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -192,7 +279,10 @@ class ResidentDetailScreen extends ConsumerWidget {
           'This will free up bed ${resident.bedId} and mark ${resident.fullName} as checked out.\n\nMake sure all dues are cleared before checkout.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
@@ -203,7 +293,9 @@ class ResidentDetailScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    await ref.read(residentNotifierProvider.notifier).checkOutResident(
+    await ref
+        .read(residentNotifierProvider.notifier)
+        .checkOutResident(
           residentId: resident.id,
           hostelId: resident.hostelId,
           roomId: resident.roomId,
@@ -221,20 +313,27 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: c.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary, fontSize: 13)),
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: c.textSecondary,
+              fontSize: 13,
+            ),
+          ),
           const SizedBox(height: 10),
           ...rows,
         ],
@@ -251,18 +350,25 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: AppColors.textTertiary),
+          Icon(icon, size: 16, color: c.textTertiary),
           const SizedBox(width: 10),
           SizedBox(
             width: 100,
-            child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            child: Text(
+              label,
+              style: TextStyle(color: c.textSecondary, fontSize: 13),
+            ),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
           ),
         ],
       ),

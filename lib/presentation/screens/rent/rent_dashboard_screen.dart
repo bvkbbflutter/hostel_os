@@ -14,17 +14,19 @@ class RentDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
 
     return userAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (user) {
         if (user == null) return const Scaffold();
         final hostelId = user.hostelId ?? '';
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: c.background,
           appBar: AppBar(
             title: const Text('Rent Management'),
             actions: [
@@ -38,23 +40,36 @@ class RentDashboardScreen extends ConsumerWidget {
           body: CustomScrollView(
             slivers: [
               // Summary
-              SliverToBoxAdapter(child: _RentSummarySection(hostelId: hostelId)),
+              SliverToBoxAdapter(
+                child: _RentSummarySection(hostelId: hostelId),
+              ),
               // Overdue header
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Row(
                     children: [
-                      Icon(Icons.warning_amber, color: AppColors.error, size: 18),
+                      Icon(
+                        Icons.warning_amber,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Overdue & Pending',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(
+                        'Overdue & Pending',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
               // Residents with rent due
-              SliverToBoxAdapter(child: _ResidentsWithDueList(hostelId: hostelId)),
+              SliverToBoxAdapter(
+                child: _ResidentsWithDueList(hostelId: hostelId),
+              ),
               const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
             ],
           ),
@@ -70,38 +85,67 @@ class _RentSummarySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final summaryAsync = ref.watch(rentSummaryProvider(hostelId));
-    final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    final fmt = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 0,
+    );
 
     return summaryAsync.when(
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+        height: 100,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (_, __) => const SizedBox.shrink(),
       data: (s) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryDark],
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
+          gradient: LinearGradient(
+            colors: [c.primary, c.primaryDark],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('This Month Collection',
-                style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const Text(
+              'This Month Collection',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
             const SizedBox(height: 4),
-            Text(fmt.format(s.totalCollected),
-                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+            Text(
+              fmt.format(s.totalCollected),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
-                _StatPill('${s.paidCount} Paid', Colors.white, Colors.white.withOpacity(0.2)),
+                _StatPill(
+                  '${s.paidCount} Paid',
+                  Colors.white,
+                  Colors.white.withOpacity(0.2),
+                ),
                 const SizedBox(width: 8),
-                _StatPill('${s.pendingCount} Pending', Colors.amber, Colors.amber.withOpacity(0.2)),
+                _StatPill(
+                  '${s.pendingCount} Pending',
+                  Colors.amber,
+                  Colors.amber.withOpacity(0.2),
+                ),
                 const SizedBox(width: 8),
-                _StatPill('${s.overdueCount} Overdue', Colors.red.shade200, Colors.red.withOpacity(0.2)),
+                _StatPill(
+                  '${s.overdueCount} Overdue',
+                  Colors.red.shade200,
+                  Colors.red.withOpacity(0.2),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -112,10 +156,20 @@ class _RentSummarySection extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Collection Rate',
-                        style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12)),
-                    Text('${s.collectionRate.toStringAsFixed(0)}%',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    Text(
+                      'Collection Rate',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      '${s.collectionRate.toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -154,10 +208,21 @@ class _StatPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(20)),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -168,27 +233,38 @@ class _ResidentsWithDueList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final overdueAsync = ref.watch(overdueRentProvider(hostelId));
 
     return overdueAsync.when(
-      loading: () => const Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: CircularProgressIndicator(),
-      )),
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      ),
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (records) {
         if (records.isEmpty) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(32),
             child: Center(
               child: Column(
                 children: [
-                  Icon(Icons.check_circle_outline, color: AppColors.success, size: 48),
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: AppColors.success,
+                    size: 48,
+                  ),
                   SizedBox(height: 12),
-                  Text('All caught up!',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                  Text('No pending or overdue rents.',
-                      style: TextStyle(color: AppColors.textSecondary)),
+                  Text(
+                    'All caught up!',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  ),
+                  Text(
+                    'No pending or overdue rents.',
+                    style: TextStyle(color: c.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -202,29 +278,41 @@ class _ResidentsWithDueList extends ConsumerWidget {
           itemCount: records.length,
           itemBuilder: (ctx, i) {
             final record = records[i];
-            final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+            final fmt = NumberFormat.currency(
+              locale: 'en_IN',
+              symbol: '₹',
+              decimalDigits: 0,
+            );
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: record.isOverdue
-                      ? AppColors.errorLight
-                      : AppColors.warningLight,
+                      ? c.errorLight
+                      : c.warningLight,
                   child: Text(
-                    record.residentName.isNotEmpty ? record.residentName[0].toUpperCase() : '?',
+                    record.residentName.isNotEmpty
+                        ? record.residentName[0].toUpperCase()
+                        : '?',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: record.isOverdue ? AppColors.error : AppColors.warning,
+                      color: record.isOverdue
+                          ? AppColors.error
+                          : AppColors.warning,
                     ),
                   ),
                 ),
-                title: Text(record.residentName,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(
+                  record.residentName,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${record.roomNumber} · ${record.bedNumber}',
-                        style: const TextStyle(fontSize: 12)),
+                    Text(
+                      '${record.roomNumber} · ${record.bedNumber}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     RentStatusBadge(status: record.status),
                   ],
                 ),
@@ -232,13 +320,24 @@ class _ResidentsWithDueList extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(fmt.format(record.balanceDue),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.error)),
-                    Text('Due', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    Text(
+                      fmt.format(record.balanceDue),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: AppColors.error,
+                      ),
+                    ),
+                    Text(
+                      'Due',
+                      style: TextStyle(fontSize: 11, color: c.textSecondary),
+                    ),
                   ],
                 ),
                 isThreeLine: true,
-                onTap: () => context.push(AppRoutes.rentCollectionPath(record.residentId)),
+                onTap: () => context.push(
+                  AppRoutes.rentCollectionPath(record.residentId),
+                ),
               ),
             );
           },

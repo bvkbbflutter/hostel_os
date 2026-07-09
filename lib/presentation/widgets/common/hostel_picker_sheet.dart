@@ -28,6 +28,7 @@ class HostelPickerSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final user = ref.watch(currentUserProvider).valueOrNull;
 
     return DraggableScrollableSheet(
@@ -37,8 +38,8 @@ class HostelPickerSheet extends ConsumerWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
+          decoration: BoxDecoration(
+            color: c.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
@@ -48,28 +49,33 @@ class HostelPickerSheet extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: c.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Row(
                   children: [
-                    Icon(Icons.apartment, color: AppColors.primary),
+                    Icon(Icons.apartment, color: c.primary),
                     SizedBox(width: 10),
-                    Text('Select Hostel',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    Text(
+                      'Select Hostel',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Choose which hostel you want to manage',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: c.textSecondary),
                   ),
                 ),
               ),
@@ -77,7 +83,10 @@ class HostelPickerSheet extends ConsumerWidget {
               Expanded(
                 child: user == null
                     ? const Center(child: CircularProgressIndicator())
-                    : _HostelList(ownerId: user.id, scrollController: scrollController),
+                    : _HostelList(
+                        ownerId: user.id,
+                        scrollController: scrollController,
+                      ),
               ),
             ],
           ),
@@ -94,6 +103,7 @@ class _HostelList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final hostelsAsync = ref.watch(ownerHostelsProvider(ownerId));
 
     return hostelsAsync.when(
@@ -101,13 +111,13 @@ class _HostelList extends ConsumerWidget {
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (hostels) {
         if (hostels.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
                 'No hostels yet.\nAdd a hostel first from the Hostels tab.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: c.textSecondary),
               ),
             ),
           );
@@ -140,19 +150,25 @@ class _HostelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight.withOpacity(0.3),
+            color: c.primaryLight.withOpacity(0.3),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.apartment, color: AppColors.primary),
+          child: Icon(Icons.apartment, color: c.primary),
         ),
-        title: Text(hostel.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text('${hostel.city} · ${hostel.availableBeds} beds available'),
+        title: Text(
+          hostel.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          '${hostel.city} · ${hostel.availableBeds} beds available',
+        ),
         trailing: const Icon(Icons.arrow_forward_ios, size: 14),
         onTap: onTap,
       ),
@@ -167,6 +183,7 @@ class SelectedHostelChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final name = ref.watch(selectedHostelNameProvider);
     if (name == null) return const SizedBox.shrink();
 
@@ -176,24 +193,28 @@ class SelectedHostelChip extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: AppColors.primaryLight.withOpacity(0.25),
+          color: c.primaryLight.withOpacity(0.25),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.apartment, size: 14, color: AppColors.primary),
+            Icon(Icons.apartment, size: 14, color: c.primary),
             const SizedBox(width: 5),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 120),
               child: Text(
                 name,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: c.primary,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: 3),
-            const Icon(Icons.unfold_more, size: 14, color: AppColors.primary),
+            Icon(Icons.unfold_more, size: 14, color: c.primary),
           ],
         ),
       ),
@@ -212,22 +233,25 @@ class NoHostelSelectedState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.apartment_outlined, size: 72, color: AppColors.textTertiary),
+            Icon(Icons.apartment_outlined, size: 72, color: c.textTertiary),
             const SizedBox(height: 16),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Choose which hostel you want to manage',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: c.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(

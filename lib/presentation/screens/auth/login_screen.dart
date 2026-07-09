@@ -63,6 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final authState = ref.watch(authNotifierProvider);
 
     return Scaffold(
@@ -79,28 +80,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: c.primary,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(Icons.apartment_rounded,
                       color: Colors.white, size: 32),
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Welcome back',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: c.textPrimary,
                     letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Sign in to HostelOS',
                   style: TextStyle(
                     fontSize: 15,
-                    color: AppColors.textSecondary,
+                    color: c.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 36),
@@ -168,8 +169,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Don\'t have an account? ',
-                        style: TextStyle(color: AppColors.textSecondary)),
+                    Text('Don\'t have an account? ',
+                        style: TextStyle(color: c.textSecondary)),
                     TextButton(
                       onPressed: () => context.push(AppRoutes.register),
                       child: const Text('Register'),

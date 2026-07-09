@@ -7,7 +7,8 @@ class RentStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _config(status);
+    final c = AppColorScheme.of(context);
+    final config = _config(status, c);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -25,36 +26,36 @@ class RentStatusBadge extends StatelessWidget {
     );
   }
 
-  (String, Color, Color) _config(String status) {
+  (String, Color, Color) _config(String status, AppColorScheme c) {
     switch (status.toLowerCase()) {
       case 'paid':
-        return ('✓ Paid', AppColors.rentPaidBg, AppColors.rentPaid);
+        return ('✓ Paid', c.rentPaidBg, AppColors.rentPaid);
       case 'pending':
-        return ('⏳ Pending', AppColors.rentPendingBg, AppColors.rentPending);
+        return ('⏳ Pending', c.rentPendingBg, AppColors.rentPending);
       case 'overdue':
-        return ('⚠ Overdue', AppColors.rentOverdueBg, AppColors.rentOverdue);
+        return ('⚠ Overdue', c.rentOverdueBg, AppColors.rentOverdue);
       case 'partial':
-        return ('◑ Partial', AppColors.rentPartialBg, AppColors.rentPartial);
+        return ('◑ Partial', c.rentPartialBg, AppColors.rentPartial);
       case 'waived':
-        return ('~ Waived', AppColors.rentWaivedBg, AppColors.rentWaived);
+        return ('~ Waived', c.rentWaivedBg, AppColors.rentWaived);
       case 'verified':
-        return ('✓ Verified', AppColors.successLight, AppColors.success);
+        return ('✓ Verified', c.successLight, AppColors.success);
       case 'unverified':
-        return ('○ Unverified', AppColors.warningLight, AppColors.warning);
+        return ('○ Unverified', c.warningLight, AppColors.warning);
       case 'active':
-        return ('● Active', AppColors.successLight, AppColors.success);
+        return ('● Active', c.successLight, AppColors.success);
       case 'available':
-        return ('✓ Available', AppColors.successLight, AppColors.success);
+        return ('✓ Available', c.successLight, AppColors.success);
       case 'occupied':
-        return ('● Occupied', AppColors.errorLight, AppColors.error);
+        return ('● Occupied', c.errorLight, AppColors.error);
       case 'reserved':
-        return ('◑ Reserved', AppColors.warningLight, AppColors.warning);
+        return ('◑ Reserved', c.warningLight, AppColors.warning);
       case 'maintenance':
-        return ('⚙ Maintenance', AppColors.surfaceVariant, AppColors.textSecondary);
+        return ('⚙ Maintenance', c.surfaceVariant, c.textSecondary);
       case 'blocked':
-        return ('✕ Blocked', const Color(0xFFF3F4F6), AppColors.textSecondary);
+        return ('✕ Blocked', const Color(0xFFF3F4F6), c.textSecondary);
       default:
-        return (status, AppColors.surfaceVariant, AppColors.textSecondary);
+        return (status, c.surfaceVariant, c.textSecondary);
     }
   }
 }

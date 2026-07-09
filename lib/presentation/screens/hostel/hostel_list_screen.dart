@@ -11,6 +11,7 @@ class HostelListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
     return userAsync.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -31,7 +32,7 @@ class HostelListScreen extends ConsumerWidget {
             data: (hostels) {
               if (hostels.isEmpty) {
                 return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.apartment_outlined, size: 72, color: AppColors.textTertiary),
+                  Icon(Icons.apartment_outlined, size: 72, color: c.textTertiary),
                   const SizedBox(height: 16),
                   const Text('No hostels yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 16),
@@ -48,8 +49,8 @@ class HostelListScreen extends ConsumerWidget {
                     child: ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: AppColors.primaryLight.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
-                        child: const Icon(Icons.apartment, color: AppColors.primary),
+                        decoration: BoxDecoration(color: c.primaryLight.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
+                        child: Icon(Icons.apartment, color: c.primary),
                       ),
                       title: Text(h.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text('${h.city} · ${h.availableBeds} beds available'),

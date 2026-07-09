@@ -6,12 +6,13 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final notifications = [
       _NotifData('Rent Due Reminder', 'Room 101 – Bed-1 rent due in 3 days', Icons.payments_outlined, AppColors.warning, '2 hours ago'),
       _NotifData('Payment Received', 'Arjun Sharma paid ₹8,500 for January', Icons.check_circle_outline, AppColors.success, '1 day ago'),
       _NotifData('New Complaint', 'Complaint raised: Electrical issue in Room 203', Icons.report_problem_outlined, AppColors.error, '2 days ago'),
       _NotifData('Rent Overdue', 'Room 102 – Bed-2 rent is 7 days overdue', Icons.warning_amber_outlined, AppColors.error, '3 days ago'),
-      _NotifData('Check-in', 'Priya Patel checked in to Room 104 – Bed-3', Icons.person_add_outlined, AppColors.primary, '5 days ago'),
+      _NotifData('Check-in', 'Priya Patel checked in to Room 104 – Bed-3', Icons.person_add_outlined, c.primary, '5 days ago'),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -33,7 +34,7 @@ class NotificationScreen extends StatelessWidget {
             title: Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(n.subtitle, style: const TextStyle(fontSize: 13)),
-              Text(n.time, style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+              Text(n.time, style: TextStyle(fontSize: 11, color: c.textTertiary)),
             ]),
             isThreeLine: true,
           );

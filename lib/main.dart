@@ -4,15 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hostel_os/core/router/app_router.dart';
-import 'package:hostel_os/core/theme/app_theme.dart';
 import 'package:hostel_os/core/utils/hive_service.dart';
 import 'package:hostel_os/core/utils/rent_reminder_service.dart';
 import 'package:hostel_os/firebase_options.dart';
+import 'package:hostel_os/presentation/providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Orientation locking is a mobile-only concept; skip on web/desktop/macOS.
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS)) {
@@ -33,11 +32,7 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await HiveService.init();
-
-  // Local notifications plugin targets mobile; guard for web/desktop builds.
-  if (!kIsWeb) {
-    await RentReminderService.init();
-  }
+  if (!kIsWeb) await RentReminderService.init();
 
   runApp(const ProviderScope(child: HostelOSApp()));
 }
@@ -48,12 +43,15 @@ class HostelOSApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final themeState =
+        ref.watch(themeProvider).valueOrNull ?? const ThemeState();
+
     return MaterialApp.router(
       title: 'HostelOS',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      theme: themeState.lightTheme,
+      darkTheme: themeState.darkTheme,
+      themeMode: themeState.mode,
       routerConfig: router,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(

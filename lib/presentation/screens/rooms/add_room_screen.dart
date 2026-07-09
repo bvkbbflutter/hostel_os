@@ -37,6 +37,7 @@ class _AddRoomScreenState extends ConsumerState<AddRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final loading = ref.watch(roomNotifierProvider).isLoading;
     return Scaffold(
       appBar: AppBar(title: const Text('Add Room')),
@@ -63,15 +64,15 @@ class _AddRoomScreenState extends ConsumerState<AddRoomScreen> {
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: c.surfaceVariant, borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
-              const Icon(Icons.bed_outlined, color: AppColors.textSecondary),
+              Icon(Icons.bed_outlined, color: c.textSecondary),
               const SizedBox(width: 12),
               Text('Beds: $_totalBeds (auto-created)', style: const TextStyle(fontWeight: FontWeight.w600)),
             ]),
           ),
           const SizedBox(height: 16),
-          const Text('Pricing', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+          Text('Pricing', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.primary)),
           const SizedBox(height: 10),
           _field(_rentCtrl, 'Monthly Rent (₹)', Icons.currency_rupee, keyboard: TextInputType.number, required: true),
           _field(_depositCtrl, 'Security Deposit (₹)', Icons.security, keyboard: TextInputType.number, required: true),

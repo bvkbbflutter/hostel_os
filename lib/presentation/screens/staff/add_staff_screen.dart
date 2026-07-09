@@ -50,11 +50,33 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
     'manage_inventory': false,
   };
 
-  final _roles = [
-    (AppConstants.roleManager, 'Manager', Icons.manage_accounts_outlined, AppColors.primary),
-    (AppConstants.roleAccountant, 'Accountant', Icons.calculate_outlined, AppColors.success),
-    (AppConstants.roleMaintenance, 'Maintenance', Icons.build_outlined, AppColors.warning),
-    (AppConstants.roleLeasingExec, 'Leasing Executive', Icons.handshake_outlined, AppColors.info),
+  AppColorScheme get c => AppColorScheme.of(context);
+
+  late final _roles = [
+    (
+      AppConstants.roleManager,
+      'Manager',
+      Icons.manage_accounts_outlined,
+      c.primary,
+    ),
+    (
+      AppConstants.roleAccountant,
+      'Accountant',
+      Icons.calculate_outlined,
+      AppColors.success,
+    ),
+    (
+      AppConstants.roleMaintenance,
+      'Maintenance',
+      Icons.build_outlined,
+      AppColors.warning,
+    ),
+    (
+      AppConstants.roleLeasingExec,
+      'Leasing Executive',
+      Icons.handshake_outlined,
+      c.info,
+    ),
   ];
 
   @override
@@ -74,10 +96,13 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     if (_hostelId == null || _hostelId!.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Add Staff')),
-        body: NoHostelSelectedState(message: 'Choose which hostel this staff member belongs to'),
+        body: NoHostelSelectedState(
+          message: 'Choose which hostel this staff member belongs to',
+        ),
       );
     }
 
@@ -110,18 +135,22 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight.withOpacity(0.15),
+                        color: c.primaryLight.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.primaryLight),
+                        border: Border.all(color: c.primaryLight),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.apartment, color: AppColors.primary, size: 18),
+                          Icon(Icons.apartment, color: c.primary, size: 18),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Assigning to: ${hostel.name}',
-                              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary, fontSize: 13),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: c.primary,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         ],
@@ -129,7 +158,14 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
                     ),
             ),
 
-            const Text('Role', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(
+              'Role',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: c.primary,
+              ),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -139,11 +175,15 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
                 return ChoiceChip(
                   selected: isSelected,
                   onSelected: (_) => setState(() => _role = r.$1),
-                  avatar: Icon(r.$3, size: 16, color: isSelected ? Colors.white : r.$4),
+                  avatar: Icon(
+                    r.$3,
+                    size: 16,
+                    color: isSelected ? Colors.white : r.$4,
+                  ),
                   label: Text(r.$2),
                   selectedColor: r.$4,
                   labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textPrimary,
+                    color: isSelected ? Colors.white : c.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                   backgroundColor: r.$4.withOpacity(0.08),
@@ -152,12 +192,35 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
             ),
 
             const SizedBox(height: 20),
-            const Text('Account Details', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(
+              'Account Details',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: c.primary,
+              ),
+            ),
             const SizedBox(height: 10),
-            _field(_nameCtrl, 'Full Name', Icons.person_outline, required: true),
-            _field(_phoneCtrl, 'Phone Number', Icons.phone_outlined, keyboard: TextInputType.phone, required: true),
-            _field(_emailCtrl, 'Email Address', Icons.email_outlined,
-                keyboard: TextInputType.emailAddress, required: true),
+            _field(
+              _nameCtrl,
+              'Full Name',
+              Icons.person_outline,
+              required: true,
+            ),
+            _field(
+              _phoneCtrl,
+              'Phone Number',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+              required: true,
+            ),
+            _field(
+              _emailCtrl,
+              'Email Address',
+              Icons.email_outlined,
+              keyboard: TextInputType.emailAddress,
+              required: true,
+            ),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: TextFormField(
@@ -167,10 +230,16 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
                   labelText: 'Temporary Password',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ),
-                  helperText: 'Share this with the staff member — they can change it after first login.',
+                  helperText:
+                      'Share this with the staff member — they can change it after first login.',
                   helperMaxLines: 2,
                 ),
                 validator: (v) {
@@ -186,27 +255,38 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
             // access rather than granting everything).
             if (_role == AppConstants.roleManager) ...[
               const SizedBox(height: 12),
-              const Text('Permissions', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              Text(
+                'Permissions',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: c.primary,
+                ),
+              ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Control exactly what this manager can do',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: c.textSecondary),
               ),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: c.border),
                 ),
                 child: Column(
                   children: _managerPermissions.keys.map((key) {
                     return SwitchListTile(
                       dense: true,
-                      title: Text(_permissionLabel(key), style: const TextStyle(fontSize: 13)),
+                      title: Text(
+                        _permissionLabel(key),
+                        style: const TextStyle(fontSize: 13),
+                      ),
                       value: _managerPermissions[key]!,
-                      onChanged: (v) => setState(() => _managerPermissions[key] = v),
-                      activeColor: AppColors.primary,
+                      onChanged: (v) =>
+                          setState(() => _managerPermissions[key] = v),
+                      activeColor: c.primary,
                     );
                   }).toList(),
                 ),
@@ -220,7 +300,14 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
               child: ElevatedButton.icon(
                 onPressed: authState.isLoading ? null : () => _submit(hostelId),
                 icon: authState.isLoading
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
                     : const Icon(Icons.person_add_alt_1),
                 label: const Text('Create Staff Account'),
               ),
@@ -234,17 +321,28 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
 
   String _permissionLabel(String key) {
     switch (key) {
-      case 'manage_rooms': return 'Manage Rooms';
-      case 'manage_beds': return 'Manage Beds';
-      case 'manage_pricing': return 'Manage Pricing';
-      case 'manage_bookings': return 'Manage Bookings';
-      case 'manage_checkin': return 'Manage Check-In';
-      case 'manage_checkout': return 'Manage Check-Out';
-      case 'manage_complaints': return 'Manage Complaints';
-      case 'manage_maintenance': return 'Manage Maintenance';
-      case 'view_reports': return 'View Reports';
-      case 'manage_inventory': return 'Manage Inventory';
-      default: return key;
+      case 'manage_rooms':
+        return 'Manage Rooms';
+      case 'manage_beds':
+        return 'Manage Beds';
+      case 'manage_pricing':
+        return 'Manage Pricing';
+      case 'manage_bookings':
+        return 'Manage Bookings';
+      case 'manage_checkin':
+        return 'Manage Check-In';
+      case 'manage_checkout':
+        return 'Manage Check-Out';
+      case 'manage_complaints':
+        return 'Manage Complaints';
+      case 'manage_maintenance':
+        return 'Manage Maintenance';
+      case 'view_reports':
+        return 'View Reports';
+      case 'manage_inventory':
+        return 'Manage Inventory';
+      default:
+        return key;
     }
   }
 
@@ -274,7 +372,8 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
         validator: required
             ? (v) {
                 if (v == null || v.isEmpty) return 'Required';
-                if (keyboard == TextInputType.emailAddress && !v.contains('@')) return 'Invalid email';
+                if (keyboard == TextInputType.emailAddress && !v.contains('@'))
+                  return 'Invalid email';
                 return null;
               }
             : null,
@@ -286,27 +385,36 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      await ref.read(authNotifierProvider.notifier).createStaffUser(
+      await ref
+          .read(authNotifierProvider.notifier)
+          .createStaffUser(
             email: _emailCtrl.text.trim(),
             password: _passwordCtrl.text.trim(),
             fullName: _nameCtrl.text.trim(),
             phone: _phoneCtrl.text.trim(),
             role: _role,
             hostelId: hostelId,
-            permissions: _role == AppConstants.roleManager ? _managerPermissions : const {},
+            permissions: _role == AppConstants.roleManager
+                ? _managerPermissions
+                : const {},
           );
 
       if (mounted) {
         final state = ref.read(authNotifierProvider);
         if (state.hasError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed: ${state.error}'), backgroundColor: AppColors.error),
+            SnackBar(
+              content: Text('Failed: ${state.error}'),
+              backgroundColor: AppColors.error,
+            ),
           );
           return;
         }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${_nameCtrl.text.trim()} added as ${_roleDisplayName(_role)}!'),
+            content: Text(
+              '${_nameCtrl.text.trim()} added as ${_roleDisplayName(_role)}!',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
@@ -315,7 +423,10 @@ class _AddStaffScreenState extends ConsumerState<AddStaffScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text('Failed: $e'),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     }

@@ -18,10 +18,12 @@ class ManageStaffScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
 
     return userAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       data: (user) {
         if (user == null) return const Scaffold();
@@ -29,9 +31,11 @@ class ManageStaffScreen extends ConsumerWidget {
         if (!user.isOwner) {
           return Scaffold(
             appBar: AppBar(title: const Text('Staff')),
-            body: const Center(
-              child: Text('Only the hostel owner can manage staff accounts.',
-                  style: TextStyle(color: AppColors.textSecondary)),
+            body: Center(
+              child: Text(
+                'Only the hostel owner can manage staff accounts.',
+                style: TextStyle(color: c.textSecondary),
+              ),
             ),
           );
         }
@@ -40,7 +44,7 @@ class ManageStaffScreen extends ConsumerWidget {
         final hostelName = ref.watch(selectedHostelNameProvider);
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: c.background,
           appBar: AppBar(
             title: const Text('Staff & Managers'),
             actions: [
@@ -53,7 +57,8 @@ class ManageStaffScreen extends ConsumerWidget {
                 tooltip: 'Add Staff',
                 onPressed: (hostelId == null || hostelId.isEmpty)
                     ? () => _promptHostelThenAdd(context, ref)
-                    : () => context.push(AppRoutes.addStaffWithHostel(hostelId)),
+                    : () =>
+                          context.push(AppRoutes.addStaffWithHostel(hostelId)),
               ),
             ],
           ),
@@ -85,6 +90,7 @@ class _StaffList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final staffAsync = ref.watch(hostelStaffProvider(hostelId));
 
     return staffAsync.when(
@@ -98,18 +104,22 @@ class _StaffList extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.badge_outlined, size: 72, color: AppColors.textTertiary),
+                  Icon(Icons.badge_outlined, size: 72, color: c.textTertiary),
                   const SizedBox(height: 16),
-                  const Text('No staff added yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const Text(
+                    'No staff added yet',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Add managers, accountants, or maintenance staff for $hostelName.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: c.textSecondary),
                   ),
                   const SizedBox(height: 20),
                   ElevatedButton.icon(
-                    onPressed: () => context.push(AppRoutes.addStaffWithHostel(hostelId)),
+                    onPressed: () =>
+                        context.push(AppRoutes.addStaffWithHostel(hostelId)),
                     icon: const Icon(Icons.person_add_alt_1_outlined),
                     label: const Text('Add Staff'),
                   ),
@@ -135,10 +145,16 @@ class _StaffList extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 8, top: 4),
                   child: Text(
                     _roleLabel(entry.key),
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: c.textSecondary,
+                    ),
                   ),
                 ),
-                ...entry.value.map((staffMember) => _StaffCard(user: staffMember)),
+                ...entry.value.map(
+                  (staffMember) => _StaffCard(user: staffMember),
+                ),
                 const SizedBox(height: 8),
               ],
             );
@@ -170,7 +186,8 @@ class _StaffCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final roleColor = _roleColor(user.role);
+    final c = AppColorScheme.of(context);
+    final roleColor = _roleColor(user.role, c);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -183,46 +200,59 @@ class _StaffCard extends ConsumerWidget {
             style: TextStyle(fontWeight: FontWeight.w800, color: roleColor),
           ),
         ),
-        title: Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(
+          user.fullName,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(user.phone, style: const TextStyle(fontSize: 12)),
-            Text(user.email, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              user.email,
+              style: TextStyle(fontSize: 12, color: c.textSecondary),
+            ),
           ],
         ),
         isThreeLine: true,
         trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: AppColors.textTertiary),
+          icon: Icon(Icons.more_vert, color: c.textTertiary),
           onSelected: (value) => _handleAction(context, ref, value),
           itemBuilder: (ctx) => [
             PopupMenuItem(
               value: user.isActive ? 'deactivate' : 'activate',
               child: Text(user.isActive ? 'Deactivate' : 'Activate'),
             ),
-            const PopupMenuItem(value: 'remove', child: Text('Remove from Hostel')),
+            const PopupMenuItem(
+              value: 'remove',
+              child: Text('Remove from Hostel'),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Color _roleColor(String role) {
+  Color _roleColor(String role, AppColorScheme c) {
     switch (role) {
       case AppConstants.roleManager:
-        return AppColors.primary;
+        return c.primary;
       case AppConstants.roleAccountant:
         return AppColors.success;
       case AppConstants.roleMaintenance:
         return AppColors.warning;
       case AppConstants.roleLeasingExec:
-        return AppColors.info;
+        return c.info;
       default:
-        return AppColors.textSecondary;
+        return c.textSecondary;
     }
   }
 
-  Future<void> _handleAction(BuildContext context, WidgetRef ref, String action) async {
+  Future<void> _handleAction(
+    BuildContext context,
+    WidgetRef ref,
+    String action,
+  ) async {
     final db = FirebaseFirestore.instance;
 
     if (action == 'activate' || action == 'deactivate') {
@@ -237,9 +267,14 @@ class _StaffCard extends ConsumerWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Remove Staff Member?'),
-          content: Text('This removes ${user.fullName} from this hostel. Their account will stay, but they will lose access here.'),
+          content: Text(
+            'This removes ${user.fullName} from this hostel. Their account will stay, but they will lose access here.',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.pop(ctx, true),

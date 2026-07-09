@@ -13,6 +13,7 @@ class RoomListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final roomsAsync = ref.watch(roomsProvider(hostelId));
     return Scaffold(
       appBar: AppBar(
@@ -25,7 +26,7 @@ class RoomListScreen extends ConsumerWidget {
         data: (rooms) {
           if (rooms.isEmpty) {
             return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.meeting_room_outlined, size: 72, color: AppColors.textTertiary),
+              Icon(Icons.meeting_room_outlined, size: 72, color: c.textTertiary),
               const SizedBox(height: 16),
               const Text('No rooms yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
@@ -41,7 +42,7 @@ class RoomListScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push(AppRoutes.addRoomPath(hostelId)),
-        backgroundColor: AppColors.primary,
+        backgroundColor: c.primary,
         foregroundColor: Colors.white,
         child: const Icon(Icons.add),
       ),
@@ -56,6 +57,7 @@ class _RoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     final occupancy = room.totalBeds > 0 ? (room.totalBeds - room.availableBeds) / room.totalBeds : 0.0;
     return Card(
@@ -69,29 +71,29 @@ class _RoomCard extends StatelessWidget {
             Row(children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.primaryLight.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.meeting_room_outlined, color: AppColors.primary),
+                decoration: BoxDecoration(color: c.primaryLight.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
+                child: Icon(Icons.meeting_room_outlined, color: c.primary),
               ),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Room ${room.roomNumber}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                Text('${room.displayRoomType} · Floor ${room.floor}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text('${room.displayRoomType} · Floor ${room.floor}', style: TextStyle(color: c.textSecondary, fontSize: 12)),
               ])),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(fmt.format(room.monthlyRent), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary, fontSize: 15)),
-                const Text('/month', style: TextStyle(color: AppColors.textTertiary, fontSize: 11)),
+                Text(fmt.format(room.monthlyRent), style: TextStyle(fontWeight: FontWeight.w700, color: c.primary, fontSize: 15)),
+                Text('/month', style: TextStyle(color: c.textTertiary, fontSize: 11)),
               ]),
             ]),
             const SizedBox(height: 10),
             Row(children: [
-              _Pill('${room.availableBeds} free', AppColors.success, AppColors.successLight),
+              _Pill('${room.availableBeds} free', AppColors.success, c.successLight),
               const SizedBox(width: 8),
-              _Pill('${room.totalBeds - room.availableBeds} occupied', AppColors.error, AppColors.errorLight),
+              _Pill('${room.totalBeds - room.availableBeds} occupied', AppColors.error, c.errorLight),
             ]),
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: occupancy, backgroundColor: AppColors.surfaceVariant,
+              child: LinearProgressIndicator(value: occupancy, backgroundColor: c.surfaceVariant,
                 color: occupancy > 0.8 ? AppColors.error : occupancy > 0.5 ? AppColors.warning : AppColors.success, minHeight: 5),
             ),
             const SizedBox(height: 8),

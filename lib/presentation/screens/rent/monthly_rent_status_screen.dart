@@ -42,6 +42,7 @@ class _MonthlyRentStatusScreenState extends ConsumerState<MonthlyRentStatusScree
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
 
     return userAsync.when(
@@ -56,7 +57,7 @@ class _MonthlyRentStatusScreenState extends ConsumerState<MonthlyRentStatusScree
         ));
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: c.background,
           appBar: AppBar(
             title: const Text('Monthly Rent Status'),
             actions: [
@@ -130,7 +131,7 @@ class _MonthlyRentStatusScreenState extends ConsumerState<MonthlyRentStatusScree
             onPressed: () => _generateMonthRecords(hostelId),
             icon: const Icon(Icons.auto_fix_high),
             label: const Text('Generate Records'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: c.primary,
             foregroundColor: Colors.white,
           ),
         );
@@ -180,11 +181,12 @@ class _MonthSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final isCurrentMonth = selectedMonth.year == DateTime.now().year &&
         selectedMonth.month == DateTime.now().month;
 
     return Container(
-      color: AppColors.surface,
+      color: c.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -192,7 +194,7 @@ class _MonthSelector extends StatelessWidget {
           IconButton(
             onPressed: onPrev,
             icon: const Icon(Icons.chevron_left),
-            style: IconButton.styleFrom(backgroundColor: AppColors.surfaceVariant),
+            style: IconButton.styleFrom(backgroundColor: c.surfaceVariant),
           ),
           Column(
             children: [
@@ -205,11 +207,11 @@ class _MonthSelector extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 2),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryLight.withOpacity(0.3),
+                    color: c.primaryLight.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text('Current Month',
-                      style: TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  child: Text('Current Month',
+                      style: TextStyle(fontSize: 11, color: c.primary, fontWeight: FontWeight.w600)),
                 ),
             ],
           ),
@@ -217,7 +219,7 @@ class _MonthSelector extends StatelessWidget {
             onPressed: isCurrentMonth ? null : onNext,
             icon: const Icon(Icons.chevron_right),
             style: IconButton.styleFrom(
-              backgroundColor: isCurrentMonth ? AppColors.border : AppColors.surfaceVariant,
+              backgroundColor: isCurrentMonth ? c.border : c.surfaceVariant,
             ),
           ),
         ],
@@ -235,6 +237,7 @@ class _FilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final filters = [
       ('all', 'All'),
       ('paid', 'Paid'),
@@ -244,7 +247,7 @@ class _FilterChips extends StatelessWidget {
     ];
 
     return Container(
-      color: AppColors.surface,
+      color: c.surface,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -257,10 +260,10 @@ class _FilterChips extends StatelessWidget {
                 label: Text(f.$2),
                 selected: isSelected,
                 onSelected: (_) => onSelected(f.$1),
-                selectedColor: AppColors.primaryLight.withOpacity(0.4),
-                checkmarkColor: AppColors.primary,
+                selectedColor: c.primaryLight.withOpacity(0.4),
+                checkmarkColor: c.primary,
                 labelStyle: TextStyle(
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                  color: isSelected ? c.primary : c.textSecondary,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),
@@ -279,18 +282,19 @@ class _RentSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final summary = RentSummary.fromRecords(records);
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: c.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         children: [
-          _SummaryItem('Total', '${records.length}', AppColors.textPrimary),
+          _SummaryItem('Total', '${records.length}', c.textPrimary),
           _Divider(),
           _SummaryItem('Paid', '${summary.paidCount}', AppColors.rentPaid),
           _Divider(),
@@ -313,11 +317,12 @@ class _SummaryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Expanded(
       child: Column(
         children: [
           Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
-          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 10, color: c.textSecondary)),
         ],
       ),
     );
@@ -327,7 +332,8 @@ class _SummaryItem extends StatelessWidget {
 class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 32, color: AppColors.border);
+    final c = AppColorScheme.of(context);
+    return Container(width: 1, height: 32, color: c.border);
   }
 }
 
@@ -339,6 +345,7 @@ class _RentRecordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final currencyFmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
     return Card(
@@ -353,10 +360,10 @@ class _RentRecordCard extends StatelessWidget {
                 // Avatar
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: AppColors.primaryLight.withOpacity(0.3),
+                  backgroundColor: c.primaryLight.withOpacity(0.3),
                   child: Text(
                     record.residentName.isNotEmpty ? record.residentName[0].toUpperCase() : '?',
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: c.primary),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -367,7 +374,7 @@ class _RentRecordCard extends StatelessWidget {
                       Text(record.residentName,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                       Text('${record.roomNumber} · ${record.bedNumber}',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          style: TextStyle(color: c.textSecondary, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -379,7 +386,7 @@ class _RentRecordCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                _AmountItem('Total', currencyFmt.format(record.totalAmount), AppColors.textPrimary),
+                _AmountItem('Total', currencyFmt.format(record.totalAmount), c.textPrimary),
                 _AmountItem('Paid', currencyFmt.format(record.amountPaid), AppColors.rentPaid),
                 _AmountItem('Balance', currencyFmt.format(record.balanceDue),
                     record.balanceDue > 0 ? AppColors.rentOverdue : AppColors.rentPaid),
@@ -390,7 +397,7 @@ class _RentRecordCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.errorLight,
+                  color: c.errorLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -407,7 +414,7 @@ class _RentRecordCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Paid on ${DateFormat('dd MMM yyyy').format(record.paidDate!)}${record.paymentMethod != null ? ' via ${record.paymentMethod}' : ''}',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: c.textSecondary, fontSize: 12),
               ),
             ],
             // Collect button for unpaid
@@ -422,7 +429,7 @@ class _RentRecordCard extends StatelessWidget {
                       ? 'Collect Balance (${currencyFmt.format(record.balanceDue)})'
                       : 'Collect Rent'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: record.isOverdue ? AppColors.error : AppColors.primary,
+                    backgroundColor: record.isOverdue ? AppColors.error : c.primary,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
@@ -443,12 +450,13 @@ class _AmountItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Expanded(
       child: Column(
         children: [
           Text(value,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: color)),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 11, color: c.textSecondary)),
         ],
       ),
     );
@@ -471,20 +479,21 @@ class _EmptyRentState extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.receipt_long_outlined, size: 72, color: AppColors.textTertiary),
+            Icon(Icons.receipt_long_outlined, size: 72, color: c.textTertiary),
             const SizedBox(height: 16),
             const Text('No Rent Records', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'No rent records found for this month.\nGenerate records for all active residents.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: c.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(

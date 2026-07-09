@@ -11,11 +11,12 @@ class RentHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final historyAsync = ref.watch(residentRentHistoryProvider(residentId));
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.background,
       appBar: AppBar(title: const Text('Rent History')),
       body: historyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -34,20 +35,20 @@ class RentHistoryScreen extends ConsumerWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                color: AppColors.surface,
+                color: c.surface,
                 child: Row(
                   children: [
                     Expanded(
                       child: _StatItem('Total Paid', fmt.format(totalPaid), AppColors.success),
                     ),
-                    Container(width: 1, height: 40, color: AppColors.border),
+                    Container(width: 1, height: 40, color: c.border),
                     Expanded(
                       child: _StatItem('Total Due', fmt.format(totalDue),
                           totalDue > 0 ? AppColors.error : AppColors.success),
                     ),
-                    Container(width: 1, height: 40, color: AppColors.border),
+                    Container(width: 1, height: 40, color: c.border),
                     Expanded(
-                      child: _StatItem('Months', '${records.length}', AppColors.primary),
+                      child: _StatItem('Months', '${records.length}', c.primary),
                     ),
                   ],
                 ),
@@ -63,9 +64,9 @@ class RentHistoryScreen extends ConsumerWidget {
                     return Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: c.surface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: c.border),
                       ),
                       child: Column(
                         children: [
@@ -79,7 +80,7 @@ class RentHistoryScreen extends ConsumerWidget {
                                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                                     const SizedBox(height: 2),
                                     Text('Due: ${DateFormat('dd MMM yyyy').format(r.dueDate)}',
-                                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                                        style: TextStyle(color: c.textSecondary, fontSize: 12)),
                                   ],
                                 ),
                               ),
@@ -118,7 +119,7 @@ class RentHistoryScreen extends ConsumerWidget {
                           if (r.receiptNumber != null) ...[
                             const SizedBox(height: 4),
                             Text('Receipt: ${r.receiptNumber}',
-                                style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
+                                style: TextStyle(color: c.textTertiary, fontSize: 11)),
                           ],
                         ],
                       ),
@@ -142,10 +143,11 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Column(
       children: [
         Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text(label, style: TextStyle(fontSize: 12, color: c.textSecondary)),
       ],
     );
   }
@@ -160,6 +162,7 @@ class _AmountCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Expanded(
       child: Column(
         children: [
@@ -167,8 +170,8 @@ class _AmountCol extends StatelessWidget {
               style: TextStyle(
                   fontWeight: bold ? FontWeight.w700 : FontWeight.normal,
                   fontSize: 13,
-                  color: color ?? AppColors.textPrimary)),
-          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                  color: color ?? c.textPrimary)),
+          Text(label, style: TextStyle(fontSize: 10, color: c.textSecondary)),
         ],
       ),
     );

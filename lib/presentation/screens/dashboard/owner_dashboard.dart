@@ -14,13 +14,20 @@ class OwnerDashboard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
     return userAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
       data: (user) {
-        if (user == null) return const Scaffold(body: Center(child: Text('No user')));
-        return _DashboardBody(ownerId: user.id, ownerName: user.fullName, hostelId: user.hostelId ?? '');
+        if (user == null)
+          return const Scaffold(body: Center(child: Text('No user')));
+        return _DashboardBody(
+          ownerId: user.id,
+          ownerName: user.fullName,
+          hostelId: user.hostelId ?? '',
+        );
       },
     );
   }
@@ -30,71 +37,110 @@ class _DashboardBody extends ConsumerWidget {
   final String ownerId;
   final String ownerName;
   final String hostelId;
-  const _DashboardBody({required this.ownerId, required this.ownerName, required this.hostelId});
+  const _DashboardBody({
+    required this.ownerId,
+    required this.ownerName,
+    required this.hostelId,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final hostelsAsync = ref.watch(ownerHostelsProvider(ownerId));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.background,
       appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${_greeting()}, ${ownerName.split(' ').first} 👋',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          const Text('HostelOS', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-        ]),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${_greeting()}, ${ownerName.split(' ').first} 👋',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'HostelOS',
+              style: TextStyle(fontSize: 11, color: c.textSecondary),
+            ),
+          ],
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.notifications_outlined),
-              onPressed: () => context.push(AppRoutes.notifications)),
-          IconButton(icon: const Icon(Icons.person_outline),
-              onPressed: () => context.push(AppRoutes.profile)),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.push(AppRoutes.notifications),
+          ),
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push(AppRoutes.profile),
+          ),
           const SizedBox(width: 4),
         ],
         automaticallyImplyLeading: false,
       ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(ownerHostelsProvider(ownerId)),
-        child: CustomScrollView(slivers: [
+        child: CustomScrollView(
+          slivers: [
+            // ── Rent summary ─────────────────────────────────────────────────
+            if (hostelId.isNotEmpty)
+              SliverToBoxAdapter(child: _SummarySection(hostelId: hostelId)),
 
-          // ── Rent summary ─────────────────────────────────────────────────
-          if (hostelId.isNotEmpty)
-            SliverToBoxAdapter(child: _SummarySection(hostelId: hostelId)),
+            // ── Rent banner ──────────────────────────────────────────────────
+            if (hostelId.isNotEmpty) SliverToBoxAdapter(child: _RentBanner()),
 
-          // ── Rent banner ──────────────────────────────────────────────────
-          if (hostelId.isNotEmpty)
-            SliverToBoxAdapter(child: _RentBanner()),
+            // ── Quick actions ────────────────────────────────────────────────
+            SliverToBoxAdapter(child: _QuickActions(hostelId: hostelId)),
 
-          // ── Quick actions ────────────────────────────────────────────────
-          SliverToBoxAdapter(child: _QuickActions(hostelId: hostelId)),
-
-          // ── My hostels ───────────────────────────────────────────────────
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                const Text('My Hostels', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                TextButton(onPressed: () => context.push(AppRoutes.hostels), child: const Text('View All')),
-              ]),
+            // ── My hostels ───────────────────────────────────────────────────
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'My Hostels',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push(AppRoutes.hostels),
+                      child: const Text('View All'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
 
-          hostelsAsync.when(
-            loading: () => const SliverToBoxAdapter(child: Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))),
-            error: (e, _) => SliverToBoxAdapter(child: Center(child: Text('Error: $e'))),
-            data: (hostels) {
-              if (hostels.isEmpty) {
-                return SliverToBoxAdapter(child: _EmptyState());
-              }
-              return SliverList(delegate: SliverChildBuilderDelegate(
-                (ctx, i) => _HostelCard(hostel: hostels[i]),
-                childCount: hostels.length,
-              ));
-            },
-          ),
+            hostelsAsync.when(
+              loading: () => const SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+              ),
+              error: (e, _) =>
+                  SliverToBoxAdapter(child: Center(child: Text('Error: $e'))),
+              data: (hostels) {
+                if (hostels.isEmpty) {
+                  return SliverToBoxAdapter(child: _EmptyState());
+                }
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (ctx, i) => _HostelCard(hostel: hostels[i]),
+                    childCount: hostels.length,
+                  ),
+                );
+              },
+            ),
 
-          const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
-        ]),
+            const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+          ],
+        ),
       ),
     );
   }
@@ -114,38 +160,84 @@ class _SummarySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = AppColorScheme.of(context);
     final summaryAsync = ref.watch(rentSummaryProvider(hostelId));
     return summaryAsync.when(
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+        height: 100,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (_, __) => const SizedBox.shrink(),
       data: (s) => Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('This Month', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: StatCard(label: 'Collected', value: '₹${_fmt(s.totalCollected)}',
-                icon: Icons.account_balance_wallet_outlined, color: AppColors.success, bgColor: AppColors.successLight)),
-            const SizedBox(width: 10),
-            Expanded(child: StatCard(label: 'Pending', value: '₹${_fmt(s.totalPending)}',
-                icon: Icons.pending_outlined, color: AppColors.warning, bgColor: AppColors.warningLight)),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: StatCard(label: 'Paid', value: '${s.paidCount}',
-                icon: Icons.check_circle_outline, color: AppColors.success, bgColor: AppColors.successLight)),
-            const SizedBox(width: 10),
-            Expanded(child: StatCard(label: 'Overdue', value: '${s.overdueCount}',
-                icon: Icons.warning_amber_outlined, color: AppColors.error, bgColor: AppColors.errorLight)),
-          ]),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'This Month',
+              style: TextStyle(
+                fontSize: 13,
+                color: c.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: StatCard(
+                    label: 'Collected',
+                    value: '₹${_fmt(s.totalCollected)}',
+                    icon: Icons.account_balance_wallet_outlined,
+                    color: AppColors.success,
+                    bgColor: c.successLight,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: StatCard(
+                    label: 'Pending',
+                    value: '₹${_fmt(s.totalPending)}',
+                    icon: Icons.pending_outlined,
+                    color: AppColors.warning,
+                    bgColor: c.warningLight,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: StatCard(
+                    label: 'Paid',
+                    value: '${s.paidCount}',
+                    icon: Icons.check_circle_outline,
+                    color: AppColors.success,
+                    bgColor: c.successLight,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: StatCard(
+                    label: 'Overdue',
+                    value: '${s.overdueCount}',
+                    icon: Icons.warning_amber_outlined,
+                    color: AppColors.error,
+                    bgColor: c.errorLight,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   String _fmt(double v) {
     if (v >= 100000) return '${(v / 100000).toStringAsFixed(1)}L';
-    if (v >= 1000)   return '${(v / 1000).toStringAsFixed(1)}K';
+    if (v >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
     return v.toStringAsFixed(0);
   }
 }
@@ -154,6 +246,7 @@ class _SummarySection extends ConsumerWidget {
 class _RentBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: InkWell(
@@ -162,19 +255,46 @@ class _RentBanner extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
+            gradient: LinearGradient(colors: [c.primary, c.primaryDark]),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Row(children: [
-            const Icon(Icons.calendar_month_outlined, color: Colors.white, size: 32),
-            const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Monthly Rent Status', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-              Text('Track paid / pending / overdue for all residents',
-                  style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12)),
-            ])),
-            const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-          ]),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.calendar_month_outlined,
+                color: Colors.white,
+                size: 32,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Monthly Rent Status',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Track paid / pending / overdue for all residents',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios,
+                color: Colors.white,
+                size: 16,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -188,30 +308,69 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final actions = [
-      _QA('Add Hostel',   Icons.add_home,            AppColors.primary,       () => context.push(AppRoutes.addHostel)),
-      _QA('Add Room',     Icons.add_to_queue,         AppColors.accent,        hostelId.isNotEmpty ? () => context.push(AppRoutes.addRoomPath(hostelId)) : null),
-      _QA('Add Resident', Icons.person_add_outlined,  AppColors.success,       () => context.push(AppRoutes.addResident)),
-      _QA('Collect Rent', Icons.payments_outlined,    AppColors.warning,       () => context.push(AppRoutes.rent)),
-      _QA('Monthly Rent', Icons.calendar_month,       AppColors.primary,       () => context.push(AppRoutes.monthlyRent)),
-      _QA('Complaints',   Icons.report_problem_outlined, AppColors.error,      () => context.push(AppRoutes.complaints)),
+      _QA(
+        'Add Hostel',
+        Icons.add_home,
+        c.primary,
+        () => context.push(AppRoutes.addHostel),
+      ),
+      _QA(
+        'Add Room',
+        Icons.add_to_queue,
+        c.accent,
+        hostelId.isNotEmpty
+            ? () => context.push(AppRoutes.addRoomPath(hostelId))
+            : null,
+      ),
+      _QA(
+        'Add Resident',
+        Icons.person_add_outlined,
+        AppColors.success,
+        () => context.push(AppRoutes.addResident),
+      ),
+      _QA(
+        'Collect Rent',
+        Icons.payments_outlined,
+        AppColors.warning,
+        () => context.push(AppRoutes.rent),
+      ),
+      _QA(
+        'Monthly Rent',
+        Icons.calendar_month,
+        c.primary,
+        () => context.push(AppRoutes.monthlyRent),
+      ),
+      _QA(
+        'Complaints',
+        Icons.report_problem_outlined,
+        AppColors.error,
+        () => context.push(AppRoutes.complaints),
+      ),
     ];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Quick Actions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 3,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 1.1,
-          children: actions.map((a) => _QATile(qa: a)).toList(),
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Quick Actions',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 3,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 1.1,
+            children: actions.map((a) => _QATile(qa: a)).toList(),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -230,29 +389,43 @@ class _QATile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return InkWell(
       onTap: qa.onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: c.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: c.border),
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: qa.color.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
-            child: Icon(qa.icon, color: qa.color, size: 22),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(qa.label,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-          ),
-        ]),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: qa.color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(qa.icon, color: qa.color, size: 22),
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                qa.label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -265,8 +438,10 @@ class _HostelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final occupancy = hostel.totalBeds > 0
-        ? ((hostel.totalBeds - hostel.availableBeds) / hostel.totalBeds * 100).round()
+        ? ((hostel.totalBeds - hostel.availableBeds) / hostel.totalBeds * 100)
+              .round()
         : 0;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -275,40 +450,80 @@ class _HostelCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.primaryLight.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.apartment, color: AppColors.primary),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: c.primaryLight.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.apartment, color: c.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          hostel.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${hostel.city}, ${hostel.state}',
+                          style: TextStyle(
+                            color: c.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  RentStatusBadge(
+                    status: hostel.isVerified ? 'verified' : 'unverified',
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(hostel.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                Text('${hostel.city}, ${hostel.state}',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-              ])),
-              RentStatusBadge(status: hostel.isVerified ? 'verified' : 'unverified'),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              _chip('${hostel.availableBeds} available', AppColors.success, AppColors.successLight),
-              const SizedBox(width: 8),
-              _chip('${hostel.totalBeds - hostel.availableBeds} occupied', AppColors.error, AppColors.errorLight),
-              const SizedBox(width: 8),
-              _chip('$occupancy% full', AppColors.textSecondary, AppColors.surfaceVariant),
-            ]),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: occupancy / 100,
-                backgroundColor: AppColors.surfaceVariant,
-                color: occupancy > 80 ? AppColors.error : occupancy > 50 ? AppColors.warning : AppColors.success,
-                minHeight: 6,
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _chip(
+                    '${hostel.availableBeds} available',
+                    AppColors.success,
+                    c.successLight,
+                  ),
+                  const SizedBox(width: 8),
+                  _chip(
+                    '${hostel.totalBeds - hostel.availableBeds} occupied',
+                    AppColors.error,
+                    c.errorLight,
+                  ),
+                  const SizedBox(width: 8),
+                  _chip('$occupancy% full', c.textSecondary, c.surfaceVariant),
+                ],
               ),
-            ),
-          ]),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: occupancy / 100,
+                  backgroundColor: c.surfaceVariant,
+                  color: occupancy > 80
+                      ? AppColors.error
+                      : occupancy > 50
+                      ? AppColors.warning
+                      : AppColors.success,
+                  minHeight: 6,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -316,8 +531,14 @@ class _HostelCard extends StatelessWidget {
 
   Widget _chip(String label, Color color, Color bg) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-    child: Text(label, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+    ),
   );
 }
 
@@ -325,23 +546,33 @@ class _HostelCard extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.apartment_outlined, size: 80, color: AppColors.textTertiary),
-          const SizedBox(height: 20),
-          const Text('No Hostels Yet', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          const Text('Add your first hostel to get started.',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 28),
-          ElevatedButton.icon(
-            onPressed: () => context.push(AppRoutes.addHostel),
-            icon: const Icon(Icons.add),
-            label: const Text('Add Your First Hostel'),
-          ),
-        ]),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.apartment_outlined, size: 80, color: c.textTertiary),
+            const SizedBox(height: 20),
+            const Text(
+              'No Hostels Yet',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Add your first hostel to get started.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: c.textSecondary),
+            ),
+            const SizedBox(height: 28),
+            ElevatedButton.icon(
+              onPressed: () => context.push(AppRoutes.addHostel),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Your First Hostel'),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -34,11 +34,12 @@ class _RentCollectionScreenState extends ConsumerState<RentCollectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final historyAsync = ref.watch(residentRentHistoryProvider(widget.residentId));
     final userAsync = ref.watch(currentUserProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.background,
       appBar: AppBar(title: const Text('Collect Rent')),
       body: historyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -63,7 +64,7 @@ class _RentCollectionScreenState extends ConsumerState<RentCollectionScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.successLight,
+                            color: c.successLight,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Row(
@@ -165,6 +166,7 @@ class _RentRecordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     return InkWell(
       onTap: onTap,
@@ -173,10 +175,10 @@ class _RentRecordTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryLight.withOpacity(0.2) : AppColors.surface,
+          color: isSelected ? c.primaryLight.withOpacity(0.2) : c.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
+            color: isSelected ? c.primary : c.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -188,7 +190,7 @@ class _RentRecordTile extends StatelessWidget {
                 children: [
                   Text(record.monthLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text('Due: ${DateFormat('dd MMM').format(record.dueDate)}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12, color: c.textSecondary)),
                 ],
               ),
             ),
@@ -202,7 +204,7 @@ class _RentRecordTile extends StatelessWidget {
             ),
             if (isSelected) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.check_circle, color: AppColors.primary),
+              Icon(Icons.check_circle, color: c.primary),
             ],
           ],
         ),
@@ -236,22 +238,23 @@ class _PaymentForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: c.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.payments_outlined, color: AppColors.primary),
+              Icon(Icons.payments_outlined, color: c.primary),
               const SizedBox(width: 8),
               Text('Record Payment – ${record.monthLabel}',
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -264,9 +267,9 @@ class _PaymentForm extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Balance Due: ${fmt.format(record.balanceDue)}',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+                  style: TextStyle(color: c.textSecondary)),
               Text('Total: ${fmt.format(record.totalAmount)}',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+                  style: TextStyle(color: c.textSecondary)),
             ],
           ),
           const SizedBox(height: 14),
@@ -341,6 +344,7 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     return ListTile(
       title: Text(record.monthLabel, style: const TextStyle(fontWeight: FontWeight.w600)),

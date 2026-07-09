@@ -60,6 +60,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final authState = ref.watch(authNotifierProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Create Account')),
@@ -70,11 +71,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Join HostelOS',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              Text('Join HostelOS',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.textPrimary)),
               const SizedBox(height: 6),
-              const Text('Create your account to get started',
-                  style: TextStyle(color: AppColors.textSecondary)),
+              Text('Create your account to get started',
+                  style: TextStyle(color: c.textSecondary)),
               const SizedBox(height: 28),
               TextFormField(
                 controller: _nameCtrl,
@@ -145,7 +146,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Already have an account? ', style: TextStyle(color: AppColors.textSecondary)),
+                  Text('Already have an account? ', style: TextStyle(color: c.textSecondary)),
                   TextButton(onPressed: () => context.pop(), child: const Text('Sign In')),
                 ],
               ),

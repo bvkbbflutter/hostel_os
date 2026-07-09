@@ -21,12 +21,13 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: c.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         children: [
@@ -43,10 +44,10 @@ class StatCard extends StatelessWidget {
                 Text(value,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
                 Text(label,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: c.textSecondary)),
                 if (subtitle != null)
                   Text(subtitle!,
-                      style: const TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+                      style: TextStyle(fontSize: 11, color: c.textTertiary)),
               ],
             ),
           ),

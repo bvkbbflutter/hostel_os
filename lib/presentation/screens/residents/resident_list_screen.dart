@@ -42,6 +42,7 @@ class _ResidentListScreenState extends ConsumerState<ResidentListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final userAsync = ref.watch(currentUserProvider);
 
     return userAsync.when(
@@ -54,7 +55,7 @@ class _ResidentListScreenState extends ConsumerState<ResidentListScreen> {
         final isOwner = user.role == 'owner';
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: c.background,
           appBar: AppBar(
             title: const Text('Residents'),
             actions: [
@@ -124,7 +125,7 @@ class _ResidentListScreenState extends ConsumerState<ResidentListScreen> {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const Icon(Icons.people_outline, size: 64, color: AppColors.textTertiary),
+                                      Icon(Icons.people_outline, size: 64, color: c.textTertiary),
                                       const SizedBox(height: 16),
                                       Text(_query.isEmpty ? 'No residents yet' : 'No results found',
                                           style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -175,6 +176,7 @@ class _ResidentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorScheme.of(context);
     final fmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     final daysStayed = DateTime.now().difference(resident.checkInDate).inDays;
 
@@ -189,12 +191,12 @@ class _ResidentCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 26,
-                backgroundColor: AppColors.primaryLight.withOpacity(0.3),
+                backgroundColor: c.primaryLight.withOpacity(0.3),
                 backgroundImage: resident.photoUrl != null ? NetworkImage(resident.photoUrl!) : null,
                 child: resident.photoUrl == null
                     ? Text(
                         resident.fullName.isNotEmpty ? resident.fullName[0].toUpperCase() : '?',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20, color: AppColors.primary),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20, color: c.primary),
                       )
                     : null,
               ),
@@ -205,24 +207,24 @@ class _ResidentCard extends StatelessWidget {
                   children: [
                     Text(resident.fullName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 2),
-                    Text(resident.tenantId, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    Text(resident.tenantId, style: TextStyle(color: c.textSecondary, fontSize: 12)),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.phone_outlined, size: 12, color: AppColors.textTertiary),
+                        Icon(Icons.phone_outlined, size: 12, color: c.textTertiary),
                         const SizedBox(width: 4),
-                        Text(resident.phone, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text(resident.phone, style: TextStyle(fontSize: 12, color: c.textSecondary)),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.bed_outlined, size: 12, color: AppColors.textTertiary),
+                        Icon(Icons.bed_outlined, size: 12, color: c.textTertiary),
                         const SizedBox(width: 4),
-                        Text('$daysStayed days', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text('$daysStayed days', style: TextStyle(fontSize: 12, color: c.textSecondary)),
                         const SizedBox(width: 10),
-                        const Icon(Icons.currency_rupee, size: 12, color: AppColors.textTertiary),
-                        Text(fmt.format(resident.monthlyRent), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Icon(Icons.currency_rupee, size: 12, color: c.textTertiary),
+                        Text(fmt.format(resident.monthlyRent), style: TextStyle(fontSize: 12, color: c.textSecondary)),
                       ],
                     ),
                   ],
@@ -231,12 +233,12 @@ class _ResidentCard extends StatelessWidget {
               Column(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.payments_outlined, color: AppColors.primary),
+                    icon: Icon(Icons.payments_outlined, color: c.primary),
                     tooltip: 'Collect Rent',
                     onPressed: () => context.push(AppRoutes.rentCollectionPath(resident.id)),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.history, color: AppColors.textSecondary),
+                    icon: Icon(Icons.history, color: c.textSecondary),
                     tooltip: 'Rent History',
                     onPressed: () => context.push(AppRoutes.rentHistoryPath(resident.id)),
                   ),
